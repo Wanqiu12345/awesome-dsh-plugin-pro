@@ -25,6 +25,7 @@ test('extractAllNpmPackages deduplicates packages.json and subscription npm entr
         packages: [
           { source: 'npm:pkg-a', install: 'pkg-a' },
           { source: 'npm:@org/pkg-b', install: '@org/pkg-b@1.0.0' },
+          { source: 'npm:@deepseek-ai/dsh-web-app', install: '@deepseek-ai/dsh-web-app' },
           { source: 'github:a/b', install: 'https://github.com/a/b' },
         ],
       },

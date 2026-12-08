@@ -30,7 +30,7 @@ export function extractNpmPackageName(spec) {
   return match ? match[1] : null
 }
 
-/** Extract all unique npm package names for a single `packages.json` repository record. */
+/** Extract all unique non-official npm package names for a single `packages.json` repository record. */
 export function extractRepoNpmPackages(record) {
   if (!record || typeof record !== 'object') return []
   const list = Array.isArray(record.packages) ? record.packages : []
@@ -41,7 +41,8 @@ export function extractRepoNpmPackages(record) {
       ? extractNpmPackageName(pkg.source)
       : null
     const fromInstall = fromSource ?? extractNpmPackageName(pkg.install)
-    if (fromInstall !== null) names.add(fromInstall)
+    // Never attribute official @deepseek-ai/* host packages to community repositories.
+    if (fromInstall !== null && !fromInstall.startsWith('@deepseek-ai/')) names.add(fromInstall)
   }
   return [...names]
 }
