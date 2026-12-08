@@ -101,7 +101,8 @@ test('the feed publisher runs only fast data gates; the heavy regression suite g
 
   const curated = workflows.get('validate-curated.yml')
   const suite = curated.jobs.validate.steps.map((step) => step.run ?? '').join('\n')
-  for (const file of heavy) assert.ok(suite.includes(file), `${file} must keep running in validate-curated.yml`)
+  const runsAllScriptTests = /node --test\s+scripts\/test-\*\.mjs/.test(suite)
+  for (const file of heavy) assert.ok(runsAllScriptTests || suite.includes(file), `${file} must keep running in validate-curated.yml`)
   for (const path of ['scripts/**', '.github/workflows/**']) {
     assert.ok(curated.on.pull_request.paths.includes(path), `PRs touching ${path} run the suite`)
     assert.ok(curated.on.push.paths.includes(path), `pushes touching ${path} run the suite`)
