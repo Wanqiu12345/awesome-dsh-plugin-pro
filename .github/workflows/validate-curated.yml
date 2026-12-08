@@ -55,22 +55,7 @@ jobs:
       # regressions surfaced. This is also the only place the feed regression
       # suite runs: publish-npm-feed.yml keeps just the fast data validators.
       - name: Run the test suite
-        run: >-
-          node --test
-          scripts/test-fetch-npm-downloads.mjs
-          scripts/test-upgrade-git-to-npm.mjs
-          scripts/test-safe-market-catalog.mjs
-          scripts/test-await-npm-mirror-sync.mjs
-          scripts/test-catalog-mappings.mjs
-          scripts/test-curated-heal.mjs
-          scripts/test-mapping-gate.mjs
-          scripts/test-publish-npm-feed.mjs
-          scripts/test-readme-install.mjs
-          scripts/test-reverify-packages.mjs
-          scripts/test-rename-sync.mjs
-          scripts/test-render.mjs
-          scripts/test-star-anomaly.mjs
-          scripts/test-validate-packages.mjs
+        run: node --test scripts/test-*.mjs
       - name: Test the DSH subscription generator
         run: |
           npm ci --ignore-scripts --prefix scripts/host-market

@@ -14,8 +14,9 @@ async function fixture(t) {
   await mkdir(resolve(root, 'scripts'));
   await mkdir(resolve(root, 'scripts/host-market'));
   await cp(resolve(repo, 'data'), resolve(root, 'data'), { recursive: true });
-  for (const name of ['publish-npm-feed', 'safe-market-catalog', 'fetch-npm-downloads', 'market-shadow', 'render', 'star-anomaly', 'validate-packages', 'validate-market-catalog', 'market-wire', 'readme-install', 'market-pool', 'categories', 'markdown']) {
-    await cp(resolve(repo, `scripts/${name}.mjs`), resolve(root, `scripts/${name}.mjs`));
+  for (const file of await readdir(resolve(repo, 'scripts'))) {
+    if (!file.endsWith('.mjs') || file.startsWith('test-')) continue;
+    await cp(resolve(repo, 'scripts', file), resolve(root, 'scripts', file));
   }
   await cp(resolve(repo, 'scripts/host-market/source-inputs.mjs'), resolve(root, 'scripts/host-market/source-inputs.mjs'));
   const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');

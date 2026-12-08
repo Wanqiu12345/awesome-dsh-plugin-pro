@@ -2,7 +2,7 @@ name: Refresh V4 npm + npmmirror weekly downloads
 
 on:
   schedule:
-    - cron: '5 14 * * *'
+    - cron: '30 13 * * *'
   workflow_dispatch:
 
 permissions:
@@ -42,5 +42,6 @@ jobs:
               exit 0
             fi
             if [ "$attempt" -eq 3 ]; then exit 1; fi
-            git pull --rebase origin main
+            git fetch --depth=1 origin main
+            git rebase FETCH_HEAD
           done
