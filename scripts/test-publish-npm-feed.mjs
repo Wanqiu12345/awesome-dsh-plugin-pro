@@ -14,7 +14,7 @@ async function fixture(t) {
   await mkdir(resolve(root, 'scripts'));
   await mkdir(resolve(root, 'scripts/host-market'));
   await cp(resolve(repo, 'data'), resolve(root, 'data'), { recursive: true });
-  for (const name of ['publish-npm-feed', 'safe-market-catalog', 'market-shadow', 'render', 'star-anomaly', 'validate-packages', 'validate-market-catalog', 'market-wire', 'readme-install', 'market-pool', 'categories', 'markdown']) {
+  for (const name of ['publish-npm-feed', 'safe-market-catalog', 'fetch-npm-downloads', 'market-shadow', 'render', 'star-anomaly', 'validate-packages', 'validate-market-catalog', 'market-wire', 'readme-install', 'market-pool', 'categories', 'markdown']) {
     await cp(resolve(repo, `scripts/${name}.mjs`), resolve(root, `scripts/${name}.mjs`));
   }
   await cp(resolve(repo, 'scripts/host-market/source-inputs.mjs'), resolve(root, 'scripts/host-market/source-inputs.mjs'));
