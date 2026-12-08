@@ -19,6 +19,7 @@ on:
   workflow_run:
     workflows:
       - 'Refresh the official DSH market index'
+      - 'Refresh V4 npm + npmmirror weekly downloads'
     types:
       - completed
   workflow_dispatch:
