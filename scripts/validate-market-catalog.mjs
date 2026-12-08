@@ -155,6 +155,22 @@ if (compactCatalog.entries.length !== catalog.entries.length) {
       errors.push(`compact entries[${i}].a (${JSON.stringify(compactCatalog.entries[i].a)}) disagrees with schema-3 added_at (${JSON.stringify(catalog.entries[i].added_at)})`);
       break;
     }
+    const expectedDw = Number.isSafeInteger(catalog.entries[i].npm_weekly_downloads) && catalog.entries[i].npm_weekly_downloads > 0
+      ? catalog.entries[i].npm_weekly_downloads
+      : undefined;
+    const expectedDm = expectedDw !== undefined &&
+      Number.isSafeInteger(catalog.entries[i].npm_weekly_downloads_mirror) &&
+      catalog.entries[i].npm_weekly_downloads_mirror > 0
+      ? catalog.entries[i].npm_weekly_downloads_mirror
+      : undefined;
+    if (compactCatalog.entries[i].dw !== expectedDw || compactCatalog.entries[i].dm !== expectedDm) {
+      errors.push(`compact entries[${i}] dw/dm disagrees with schema-3 npm_weekly_downloads`);
+      break;
+    }
+    if (expectedDm !== undefined && expectedDm > expectedDw) {
+      errors.push(`compact entries[${i}].dm (${expectedDm}) exceeds dw (${expectedDw})`);
+      break;
+    }
   }
 }
 

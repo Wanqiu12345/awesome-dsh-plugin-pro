@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises'
 import { catalogRepositories, loadState } from './render.mjs'
 import { buildEntry, categoryForRepo, cleanText, marketBlockedRepoNames, TEXT_LIMITS } from './market-pool.mjs'
 import { packagesBlockFor } from './market-wire.mjs'
+import { extractNpmPackageName, extractRepoNpmPackages, resolveRepoNpmDownloads } from './fetch-npm-downloads.mjs'
 
 const localized = (value) => (typeof value === 'string' ? value : '')
 const ADDED_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -57,7 +58,7 @@ function featuredBlockFor(featured) {
   }
 }
 
-export function buildSafeMarketCatalog(state, packages, index, report, indexRaw, featured = null) {
+export function buildSafeMarketCatalog(state, packages, index, report, indexRaw, featured = null, npmDownloads = null) {
   const subscriptionSha256 = createHash('sha256').update(indexRaw).digest('hex')
   if (index.format !== 1 || !index.plugins?.length || report.indexSha256 !== subscriptionSha256
     || report.included !== index.plugins.length || report.fetchFailures !== 0)
@@ -66,6 +67,7 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
   const searchByRepo = new Map()
   const iconsByRepo = new Map()
   const pluginsByRepo = new Map()
+  const subNpmPackagesByRepo = new Map()
   for (const plugin of index.plugins) {
     const match = plugin.repository?.url?.match(/^https:\/\/github\.com\/([^/]+\/[^/#?]+)/i)
     if (!match) continue
@@ -74,6 +76,14 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
     for (const word of [plugin.name, ...Object.values(plugin.title ?? {}), ...(plugin.metadata?.keywords ?? [])]) words.add(word)
     searchByRepo.set(key, words)
     if (plugin.icon && !iconsByRepo.has(key)) iconsByRepo.set(key, plugin.icon)
+    if (Array.isArray(plugin.versions) && plugin.versions.some((v) => v?.source?.type === 'npm')) {
+      const pkgName = extractNpmPackageName(plugin.name)
+      if (pkgName !== null) {
+        const set = subNpmPackagesByRepo.get(key) ?? new Set()
+        set.add(pkgName)
+        subNpmPackagesByRepo.set(key, set)
+      }
+    }
     // The first plugin of a repository is the one that names its card. A
     // monorepo publishing several plugins still has exactly one row here, and
     // picking in index order keeps the feed byte-stable.
@@ -103,6 +113,10 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
     const categoryTitle = index.metadata?.categories?.[row.category]?.title
     const titleZh = plugin?.titleZh || plugin?.titleEn || ''
     const titleEn = plugin?.titleEn || plugin?.titleZh || ''
+    const repoNpmNames = npmDownloads
+      ? [...new Set([...extractRepoNpmPackages(record), ...(subNpmPackagesByRepo.get(key) ?? [])])]
+      : []
+    const repoDownloads = repoNpmNames.length > 0 ? resolveRepoNpmDownloads(repoNpmNames, npmDownloads) : undefined
     // Schema 3 is the compatibility-shaped intermediate from which schema 4 is
     // projected: repository rows keep their icon/keywords here, while schema 4
     // deduplicates them into the subscription payload. Install mappings are
@@ -118,6 +132,10 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
       ...(titleEn ? { title_en: titleEn } : {}),
       ...(plugin?.descriptionEn ? { description_en: cleanText(plugin.descriptionEn, TEXT_LIMITS.description) } : {}),
       ...(addedAt !== '' ? { added_at: addedAt } : {}),
+      ...(repoDownloads !== undefined ? {
+        npm_weekly_downloads: repoDownloads.total,
+        npm_weekly_downloads_mirror: repoDownloads.mirror,
+      } : {}),
       install_status: installStatusOf(record),
       category_zh: categoryTitle?.zh || row.category_zh,
       category_en: categoryTitle?.en || row.category_en,
@@ -182,6 +200,16 @@ export function buildCompactMarketCatalog(catalog) {
     if (row.description_en) compact.de = row.description_en
     if (row.archived) compact.ar = 1
     if (row.disabled) compact.di = 1
+    if (Number.isSafeInteger(row.npm_weekly_downloads) && row.npm_weekly_downloads > 0) {
+      compact.dw = row.npm_weekly_downloads
+      if (
+        Number.isSafeInteger(row.npm_weekly_downloads_mirror) &&
+        row.npm_weekly_downloads_mirror > 0 &&
+        row.npm_weekly_downloads_mirror <= row.npm_weekly_downloads
+      ) {
+        compact.dm = row.npm_weekly_downloads_mirror
+      }
+    }
     return compact
   })
   return {
@@ -199,20 +227,21 @@ export function buildCompactMarketCatalog(catalog) {
 }
 
 export async function readSafeMarketCatalog(root) {
-  const readOptionalFeatured = async () => {
+  const readOptionalJson = async (relPath) => {
     try {
-      return JSON.parse(await readFile(new URL('data/featured.json', root), 'utf8'))
+      return JSON.parse(await readFile(new URL(relPath, root), 'utf8'))
     } catch (error) {
       if (error?.code === 'ENOENT') return null
       throw error
     }
   }
-  const [state, packages, indexRaw, report, featured] = await Promise.all([
+  const [state, packages, indexRaw, report, featured, npmDownloads] = await Promise.all([
     loadState(),
     readFile(new URL('data/packages.json', root), 'utf8').then(JSON.parse),
     readFile(new URL('data/dsh-market-index.json', root), 'utf8'),
     readFile(new URL('data/dsh-market-index.report.json', root), 'utf8').then(JSON.parse),
-    readOptionalFeatured(),
+    readOptionalJson('data/featured.json'),
+    readOptionalJson('data/npm-downloads.json'),
   ])
-  return buildSafeMarketCatalog(state, packages, JSON.parse(indexRaw), report, indexRaw, featured)
+  return buildSafeMarketCatalog(state, packages, JSON.parse(indexRaw), report, indexRaw, featured, npmDownloads)
 }

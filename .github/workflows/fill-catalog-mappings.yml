@@ -51,7 +51,7 @@ jobs:
       - run: npm ci --ignore-scripts --prefix scripts/host-market
       - name: Run the mapping-rule tests
         run: |
-          node --test scripts/test-mapping-gate.mjs scripts/test-catalog-mappings.mjs scripts/test-safe-market-catalog.mjs
+          node --test scripts/test-mapping-gate.mjs scripts/test-catalog-mappings.mjs scripts/test-upgrade-git-to-npm.mjs scripts/test-safe-market-catalog.mjs
           node --import ./scripts/host-market/node_modules/tsx/dist/loader.mjs --test scripts/host-market/expand-mappings.test.mjs
       - name: Map catalog gaps and expand subscription candidates
         env:
@@ -66,6 +66,8 @@ jobs:
             # for review; prune those rows immediately instead of carrying a
             # stale queue overnight. This refresh does no scanning/network.
             node scripts/catalog-mappings.mjs --refresh-report --write-report
+            # Upgrade active single-package Git mappings whose repos later published verified npm packages.
+            node scripts/upgrade-git-to-npm.mjs --limit 150 --apply
             node scripts/validate-packages.mjs
           }
           map_all

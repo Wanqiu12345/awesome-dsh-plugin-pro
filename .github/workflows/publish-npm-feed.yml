@@ -30,7 +30,9 @@ on:
     branches: [main]
     paths:
       - 'data/catalog-mapping-skips.json'
+      - 'data/npm-downloads.json'
       - 'data/plugin-selection-meta.json'
+      - 'scripts/fetch-npm-downloads.mjs'
       - 'scripts/safe-market-catalog.mjs'
       - 'scripts/publish-npm-feed.mjs'
       - 'scripts/validate-market-catalog.mjs'

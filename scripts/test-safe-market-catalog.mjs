@@ -126,3 +126,29 @@ test('mismatched or incomplete subscription publication is never packaged', asyn
   for (const broken of [{ ...report, indexSha256: 'wrong' }, { ...report, included: 1 }, { ...report, fetchFailures: 1 }])
     assert.throws(() => buildSafeMarketCatalog(state, packages, index, broken, indexRaw), /do not match/)
 })
+
+test('V4 compact catalog projects npm + npmmirror weekly downloads as dw and dm', async () => {
+  const [state, packages, indexRaw, report] = await Promise.all([
+    loadState(), readFile(new URL('data/packages.json', root), 'utf8').then(JSON.parse),
+    readFile(new URL('data/dsh-market-index.json', root), 'utf8'),
+    readFile(new URL('data/dsh-market-index.report.json', root), 'utf8').then(JSON.parse),
+  ])
+  const index = JSON.parse(indexRaw)
+  const sampleDownloads = {
+    schema_version: 1,
+    window: { start: '2026-11-30', end: '2026-12-06' },
+    packages: {
+      'dsh-mole': { npm: 3200, mirror: 950, updated_at: '2026-12-08' },
+      'ds-bot': { npm: 1500, mirror: 0, updated_at: '2026-12-08' },
+    },
+  }
+  const catalog3 = buildSafeMarketCatalog(state, packages, index, report, indexRaw, null, sampleDownloads)
+  const compact = buildCompactMarketCatalog(catalog3)
+  const moleRow = compact.entries.find(row => row.n.toLowerCase() === 'tw93/mole')
+  assert.ok(moleRow, 'expected tw93/Mole in catalog')
+  assert.equal(moleRow.dw, 4150)
+  assert.equal(moleRow.dm, 950)
+  const zeroMirrorRow = compact.entries.find(row => row.dw === 1500)
+  assert.ok(zeroMirrorRow, 'expected npm-only row with dw=1500')
+  assert.equal(zeroMirrorRow.dm, undefined, 'dm is omitted on the wire when mirror count is 0')
+})

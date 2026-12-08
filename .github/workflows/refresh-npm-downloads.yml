@@ -1,0 +1,46 @@
+name: Refresh V4 npm + npmmirror weekly downloads
+
+on:
+  schedule:
+    - cron: '5 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-refresh-npm-downloads
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+      - name: Collect npm and npmmirror weekly downloads
+        run: node scripts/fetch-npm-downloads.mjs
+      - name: Validate market catalog projection
+        run: node scripts/validate-market-catalog.mjs
+      - name: Commit data/npm-downloads.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/npm-downloads.json
+          if git diff --cached --quiet; then
+            echo "No download metric changes — nothing to commit."
+            exit 0
+          fi
+          git commit -m "data: refresh npm + npmmirror weekly downloads"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            git pull --rebase origin main
+          done
