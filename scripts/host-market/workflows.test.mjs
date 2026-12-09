@@ -142,4 +142,6 @@ test('host index generation step times out before its job and leaves a failure r
     genStep['timeout-minutes'] < refresh['timeout-minutes'],
     'step timeout must sit strictly below the job timeout so a timeout concludes as failure rather than cancelled',
   )
+  assert.equal(genStep.env?.GH_TOKEN, '${{ github.token }}', 'read-only GH_TOKEN is wired for gh auth setup-git')
+  assert.match(genStep.run, /gh auth setup-git/, 'GitHub HTTPS git lookups must authenticate with the read-only token')
 })
