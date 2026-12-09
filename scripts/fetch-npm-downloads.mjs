@@ -5,11 +5,23 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
+import { npmRepositorySlug } from './catalog-mapping-rules.mjs'
 
 const NPM_PACKAGE_PATTERN = /^(@[a-z0-9._-]+\/[a-z0-9._-]+|[a-z0-9][a-z0-9._-]*)(?:@[^\s]+)?$/
+const REPO_SLUG_PATTERN = /^[a-z0-9._-]+\/[a-z0-9._-]+$/
 const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const DAY_MS = 86_400_000
 const DEFAULT_CARRY_FORWARD_DAYS = 7
+const DEFAULT_DENOISE_MIN_NPM = 5_000
+const ANOMALY_MIN_VERSIONS = 10
+const ANOMALY_MIN_MEDIAN = 100
+const ANOMALY_MAX_TOP3_SHARE = 0.6
+
+function normalizeRepoSlug(value) {
+  if (typeof value !== 'string') return ''
+  const normalized = value.trim().toLowerCase()
+  return REPO_SLUG_PATTERN.test(normalized) ? normalized : ''
+}
 
 /** Extract a normalized npm package name from a `packages.json` source or install spec, or null. */
 export function extractNpmPackageName(spec) {
@@ -63,20 +75,74 @@ export function extractAllNpmPackages(packagesData, subscriptionIndex = null) {
   return [...names].sort((a, b) => a.localeCompare(b, 'en'))
 }
 
+/** Extract verified npm package -> lowercase `owner/repo` ownership from subscription index. */
+export function extractSubscriptionNpmOwners(subscriptionIndex = null) {
+  const owners = new Map()
+  for (const plugin of subscriptionIndex?.plugins ?? []) {
+    if (typeof plugin?.name !== 'string') continue
+    const hasNpm = Array.isArray(plugin.versions) && plugin.versions.some((v) => v?.source?.type === 'npm')
+    if (!hasNpm) continue
+    const normalized = extractNpmPackageName(plugin.name)
+    const slug = normalizeRepoSlug(npmRepositorySlug(plugin))
+    if (normalized !== null && slug !== '' && !owners.has(normalized)) {
+      owners.set(normalized, slug)
+    }
+  }
+  return owners
+}
+
+/** Collect npm package names referenced by more than one repository across packages.json and subscription index. */
+export function extractDuplicateNpmPackages(packagesData, subscriptionIndex = null) {
+  const reposByPackage = new Map()
+  const add = (pkgName, repoSlug) => {
+    const slug = normalizeRepoSlug(repoSlug)
+    if (!pkgName || slug === '') return
+    let repos = reposByPackage.get(pkgName)
+    if (!repos) {
+      repos = new Set()
+      reposByPackage.set(pkgName, repos)
+    }
+    repos.add(slug)
+  }
+  for (const [repoSlug, record] of Object.entries(packagesData?.entries ?? {})) {
+    for (const name of extractRepoNpmPackages(record)) add(name, repoSlug)
+  }
+  for (const [pkgName, repoSlug] of extractSubscriptionNpmOwners(subscriptionIndex)) {
+    add(pkgName, repoSlug)
+  }
+  const duplicates = new Set()
+  for (const [pkgName, repos] of reposByPackage) {
+    if (repos.size > 1) duplicates.add(pkgName)
+  }
+  return duplicates
+}
+
 /**
  * Resolve weekly download totals for a repository from `npm-downloads.json`.
  * For monorepos with multiple npm packages, selects the highest-total package
  * (consistent with client hydration) so `total === npm + mirror` stays exact.
+ * When `repoSlug` is provided, skips packages whose verified owner belongs to
+ * another repository, and skips ambiguous shared packages with no verified owner.
  */
-export function resolveRepoNpmDownloads(packageNames, downloadsMap) {
+export function resolveRepoNpmDownloads(
+  packageNames,
+  downloadsMap,
+  { repoSlug = '', packageOwners = null, sharedPackages = null } = {},
+) {
   if (!downloadsMap || typeof downloadsMap !== 'object' || !Array.isArray(packageNames) || packageNames.length === 0) {
     return undefined
   }
   const table = downloadsMap.packages && typeof downloadsMap.packages === 'object' ? downloadsMap.packages : downloadsMap
+  const normalizedRepo = normalizeRepoSlug(repoSlug)
   let best
   for (const name of packageNames) {
     const entry = table[name]
     if (!entry || typeof entry !== 'object') continue
+    if (normalizedRepo !== '') {
+      const verifiedOwner = normalizeRepoSlug(packageOwners?.get?.(name) ?? '') || normalizeRepoSlug(entry.repo ?? '')
+      if (verifiedOwner !== '' && verifiedOwner !== normalizedRepo) continue
+      if (verifiedOwner === '' && sharedPackages?.has?.(name)) continue
+    }
     const npm = Number.isSafeInteger(entry.npm) && entry.npm >= 0 ? entry.npm : 0
     const mirror = Number.isSafeInteger(entry.mirror) && entry.mirror >= 0 ? entry.mirror : 0
     const total = npm + mirror
@@ -169,9 +235,62 @@ async function runPool(items, concurrency, worker) {
 }
 
 /**
+ * Detect and denoise full-history version-sweep inflation on `api.npmjs.org`.
+ * Normal packages concentrate downloads in their latest 1-3 versions with a low
+ * per-version median across historical releases; automated sweeps download every
+ * historical version hundreds or thousands of times per week.
+ */
+export function denoiseVersionSweepDownloads(rawNpm, versionDownloads) {
+  if (!Number.isSafeInteger(rawNpm) || rawNpm <= 0 || !versionDownloads || typeof versionDownloads !== 'object') {
+    return { npm: Math.max(0, Number.isSafeInteger(rawNpm) ? rawNpm : 0), denoised: false }
+  }
+  const vals = Object.values(versionDownloads)
+    .filter((v) => Number.isSafeInteger(v) && v >= 0)
+    .sort((a, b) => b - a)
+  if (vals.length < ANOMALY_MIN_VERSIONS) {
+    return { npm: rawNpm, denoised: false }
+  }
+  const total = vals.reduce((acc, v) => acc + v, 0)
+  if (total <= 0) {
+    return { npm: rawNpm, denoised: false }
+  }
+  const median = vals[Math.floor(vals.length / 2)]
+  const top3 = vals[0] + vals[1] + vals[2]
+  if (median < ANOMALY_MIN_MEDIAN || top3 / total >= ANOMALY_MAX_TOP3_SHARE) {
+    return { npm: rawNpm, denoised: false }
+  }
+  const p75 = vals[Math.floor(vals.length * 0.25)]
+  const top3Excess = vals.slice(0, 3).reduce((acc, v) => acc + Math.max(0, v - p75), 0)
+  const denoisedNpm = Math.min(rawNpm, Math.max(0, Math.round(top3Excess)))
+  return { npm: denoisedNpm, denoised: true, rawNpm }
+}
+
+/**
+ * Query npm registry `/latest` manifests to resolve verified GitHub `owner/repo`
+ * slugs for `packageNames`. Used to disambiguate packages referenced by multiple
+ * repositories in `packages.json`.
+ */
+export async function fetchNpmPackageOwners(
+  packageNames,
+  { fetcher = fetch, concurrency = 8, timeoutMs = 15_000, maxRetries = 3, retryBaseMs = 2_000 } = {},
+) {
+  const uniqueNames = [...new Set(packageNames)].sort((a, b) => a.localeCompare(b, 'en'))
+  const owners = new Map()
+  await runPool(uniqueNames, concurrency, async (name) => {
+    const url = `https://registry.npmjs.org/${encodeURIComponent(name)}/latest`
+    const result = await fetchJsonWithRetry(url, fetcher, { timeoutMs, maxRetries, retryBaseMs })
+    if (result.kind !== 'ok') return
+    const slug = normalizeRepoSlug(npmRepositorySlug(result.data))
+    if (slug !== '') owners.set(name, slug)
+  })
+  return owners
+}
+
+/**
  * Fetch 7-day download counts from npmjs.org and registry.npmmirror.com for `packageNames`.
- * Aligns npmmirror to the exact `{start}:{end}` window returned by npmjs.org, and carries
- * forward fresh values from `previous` on transient network/429 failures.
+ * Aligns npmmirror to the exact `{start}:{end}` window returned by npmjs.org, carries
+ * forward fresh values from `previous` on transient network/429 failures, and resolves
+ * verified GitHub repository ownership for `resolveOwnersFor` (duplicate packages).
  */
 export async function collectNpmDownloads(
   packageNames,
@@ -179,11 +298,16 @@ export async function collectNpmDownloads(
     fetcher = fetch,
     previous = null,
     subscriptionFallbackNpm = null,
+    knownOwners = null,
+    resolveOwnersFor = null,
     now = new Date(),
     npmConcurrency = 1,
     npmScopedDelayMs = 450,
+    npmVersionsDelayMs = 450,
     mirrorConcurrency = 8,
+    registryConcurrency = 8,
     npmBatchDelayMs = 200,
+    denoiseMinNpm = DEFAULT_DENOISE_MIN_NPM,
     timeoutMs = 15_000,
     maxRetries = 3,
     retryBaseMs = 2_000,
@@ -291,6 +415,41 @@ export async function collectNpmDownloads(
     }
   })
 
+  // 3. Resolve verified GitHub repository owners for duplicate npm packages not already covered by knownOwners.
+  const resolveOwnersSet = new Set(resolveOwnersFor ?? [])
+  const ownerTargets = uniqueNames.filter(
+    (name) => resolveOwnersSet.has(name) && normalizeRepoSlug(knownOwners?.get?.(name) ?? '') === '',
+  )
+  const registryOwners = ownerTargets.length > 0
+    ? await fetchNpmPackageOwners(ownerTargets, {
+      fetcher,
+      concurrency: registryConcurrency,
+      timeoutMs,
+      maxRetries,
+      retryBaseMs,
+    })
+    : new Map()
+
+  // 4. Inspect per-version downloads on high-volume non-official packages to denoise full-history version sweeps.
+  const versionCheckTargets = denoiseMinNpm > 0
+    ? uniqueNames.filter((name) => {
+      if (name.startsWith('@deepseek-ai/')) return false
+      const res = npmResults.get(name)
+      return res?.ok === true && res.downloads >= denoiseMinNpm
+    })
+    : []
+  const versionDistributions = new Map() // name -> { ok: boolean, downloads: Record<string, number> | null }
+  await runPool(versionCheckTargets, npmConcurrency, async (name, index) => {
+    if (index > 0 && npmVersionsDelayMs > 0) await delay(npmVersionsDelayMs)
+    const url = `https://api.npmjs.org/versions/${encodeURIComponent(name)}/last-week`
+    const result = await fetchJsonWithRetry(url, fetcher, { timeoutMs, maxRetries, retryBaseMs })
+    if (result.kind === 'ok' && result.data?.downloads && typeof result.data.downloads === 'object') {
+      versionDistributions.set(name, { ok: true, downloads: result.data.downloads })
+    } else {
+      versionDistributions.set(name, { ok: false, downloads: null })
+    }
+  })
+
   const today = isoDayUtc(now)
   const prevPackages = previous?.packages && typeof previous.packages === 'object' ? previous.packages : {}
   const packages = {}
@@ -302,6 +461,8 @@ export async function collectNpmDownloads(
     mirrorOk: 0,
     mirrorFailed: 0,
     carriedForward: 0,
+    ownersResolved: 0,
+    denoised: 0,
   }
 
   for (const name of uniqueNames) {
@@ -316,17 +477,52 @@ export async function collectNpmDownloads(
     const canCarry = prev && isFreshCarryForward(prev.updated_at, now, carryForwardDays)
     const prevNpm = canCarry && Number.isSafeInteger(prev.npm) && prev.npm >= 0 ? prev.npm : 0
     const prevMirror = canCarry && Number.isSafeInteger(prev.mirror) && prev.mirror >= 0 ? prev.mirror : 0
+    const prevNpmRaw = canCarry && Number.isSafeInteger(prev.npm_raw) && prev.npm_raw > prevNpm ? prev.npm_raw : 0
     const subNpmRaw = subscriptionFallbackNpm?.get?.(name)
     const subNpm = Number.isSafeInteger(subNpmRaw) && subNpmRaw > 0 ? subNpmRaw : 0
 
-    const npm = npmRes.ok ? npmRes.downloads : (prevNpm > 0 ? prevNpm : subNpm)
+    let npm = npmRes.ok ? npmRes.downloads : (prevNpm > 0 ? prevNpm : subNpm)
+    let npmRaw = 0
+    if (npmRes.ok) {
+      const verRes = versionDistributions.get(name)
+      if (verRes?.ok) {
+        const denoised = denoiseVersionSweepDownloads(npm, verRes.downloads)
+        if (denoised.denoised) {
+          npmRaw = denoised.rawNpm
+          npm = denoised.npm
+          stats.denoised += 1
+        }
+      } else if (verRes && !verRes.ok && prevNpmRaw > 0) {
+        // Transient /versions/ failure on a previously denoised package: preserve denoised value.
+        npmRaw = npm
+        npm = Math.min(npm, prevNpm)
+        stats.denoised += 1
+      }
+    } else if (prevNpmRaw > 0 && prevNpm > 0) {
+      npmRaw = prevNpmRaw
+    }
+
     const mirror = mirrorRes.ok ? mirrorRes.downloads : prevMirror
     const usedCarry = (!npmRes.ok && (prevNpm > 0 || subNpm > 0)) || (!mirrorRes.ok && prevMirror > 0)
     if (usedCarry) stats.carriedForward += 1
 
     if (npm + mirror > 0) {
       const updatedAt = npmRes.ok && mirrorRes.ok ? today : (canCarry ? prev.updated_at : today)
-      packages[name] = { npm, mirror, updated_at: updatedAt }
+      const ownerRepo = resolveOwnersSet.has(name)
+        ? (
+          normalizeRepoSlug(knownOwners?.get?.(name) ?? '') ||
+          normalizeRepoSlug(registryOwners.get(name) ?? '') ||
+          normalizeRepoSlug(prev?.repo ?? '')
+        )
+        : ''
+      if (ownerRepo !== '') stats.ownersResolved += 1
+      packages[name] = {
+        npm,
+        mirror,
+        ...(npmRaw > npm ? { npm_raw: npmRaw } : {}),
+        ...(ownerRepo !== '' ? { repo: ownerRepo } : {}),
+        updated_at: updatedAt,
+      }
       stats.withDownloads += 1
     }
   }
@@ -367,13 +563,24 @@ async function main() {
   }
 
   const allNames = extractAllNpmPackages(packagesData, subscriptionIndex)
-  console.log(`Collecting weekly npm + npmmirror downloads for ${allNames.length} packages...`)
-  const { data, stats } = await collectNpmDownloads(allNames, { previous, subscriptionFallbackNpm })
+  const knownOwners = extractSubscriptionNpmOwners(subscriptionIndex)
+  const duplicateNames = extractDuplicateNpmPackages(packagesData, subscriptionIndex)
+  console.log(
+    `Collecting weekly npm + npmmirror downloads for ${allNames.length} packages ` +
+    `(${duplicateNames.size} shared across multiple repos)...`,
+  )
+  const { data, stats } = await collectNpmDownloads(allNames, {
+    previous,
+    subscriptionFallbackNpm,
+    knownOwners,
+    resolveOwnersFor: duplicateNames,
+  })
   await writeFile(new URL('data/npm-downloads.json', root), `${JSON.stringify(data, null, 2)}\n`, 'utf8')
   console.log(
     `Wrote data/npm-downloads.json — window ${data.window.start}..${data.window.end}, ` +
     `${stats.withDownloads}/${stats.totalPackages} with downloads ` +
-    `(npm ok=${stats.npmOk} fail=${stats.npmFailed}, mirror ok=${stats.mirrorOk} fail=${stats.mirrorFailed}, carried=${stats.carriedForward}).`,
+    `(npm ok=${stats.npmOk} fail=${stats.npmFailed}, mirror ok=${stats.mirrorOk} fail=${stats.mirrorFailed}, ` +
+    `carried=${stats.carriedForward}, owners=${stats.ownersResolved}/${duplicateNames.size}, denoised=${stats.denoised}).`,
   )
 }
 

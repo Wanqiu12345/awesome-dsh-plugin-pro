@@ -152,3 +152,15 @@ test('V4 compact catalog projects npm + npmmirror weekly downloads as dw and dm'
   assert.ok(zeroMirrorRow, 'expected npm-only row with dw=1500')
   assert.equal(zeroMirrorRow.dm, undefined, 'dm is omitted on the wire when mirror count is 0')
 })
+
+test('V4 compact catalog attributes shared npm package downloads only to the verified owner repository', async () => {
+  const catalog = await readSafeMarketCatalog(root)
+  const compact = buildCompactMarketCatalog(catalog)
+  const bySlug = new Map(compact.entries.map((row) => [row.n.toLowerCase(), row]))
+
+  // Companion/fork repositories referencing another repo's npm package must not inherit its downloads.
+  assert.ok((bySlug.get('omdsh-dev/dsh-better-sidebar')?.dw ?? 0) > 0, 'owner keeps dsh-better-sidebar downloads')
+  assert.equal(bySlug.get('rison114514/dsh-endfield-ui')?.dw, undefined, 'companion repo must not inherit dsh-better-sidebar downloads')
+  assert.ok((bySlug.get('shanliuling/dsh-image-gen')?.dw ?? 0) > 0, 'owner keeps dsh-image-gen downloads')
+  assert.equal(bySlug.get('leemancheung/dsh-image-gen')?.dw, undefined, 'non-owner repo must not inherit dsh-image-gen downloads')
+})

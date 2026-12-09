@@ -10,7 +10,12 @@ import { readFile } from 'node:fs/promises'
 import { catalogRepositories, loadState } from './render.mjs'
 import { buildEntry, categoryForRepo, cleanText, marketBlockedRepoNames, TEXT_LIMITS } from './market-pool.mjs'
 import { packagesBlockFor } from './market-wire.mjs'
-import { extractNpmPackageName, extractRepoNpmPackages, resolveRepoNpmDownloads } from './fetch-npm-downloads.mjs'
+import {
+  extractDuplicateNpmPackages,
+  extractNpmPackageName,
+  extractRepoNpmPackages,
+  resolveRepoNpmDownloads,
+} from './fetch-npm-downloads.mjs'
 
 const localized = (value) => (typeof value === 'string' ? value : '')
 const ADDED_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -68,6 +73,7 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
   const iconsByRepo = new Map()
   const pluginsByRepo = new Map()
   const subNpmPackagesByRepo = new Map()
+  const subNpmOwnerByPackage = new Map()
   for (const plugin of index.plugins) {
     const match = plugin.repository?.url?.match(/^https:\/\/github\.com\/([^/]+\/[^/#?]+)/i)
     if (!match) continue
@@ -82,6 +88,7 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
         const set = subNpmPackagesByRepo.get(key) ?? new Set()
         set.add(pkgName)
         subNpmPackagesByRepo.set(key, set)
+        if (!subNpmOwnerByPackage.has(pkgName)) subNpmOwnerByPackage.set(pkgName, key)
       }
     }
     // The first plugin of a repository is the one that names its card. A
@@ -97,6 +104,7 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
     }
   }
   const marketBlocked = marketBlockedRepoNames(state.curated)
+  const sharedNpmPackages = npmDownloads ? extractDuplicateNpmPackages(packages, index) : null
   const approvedAtByRepo = new Map()
   for (const [slug, value] of Object.entries(state.approved ?? {})) {
     const day = approvedDayOf(value)
@@ -116,7 +124,13 @@ export function buildSafeMarketCatalog(state, packages, index, report, indexRaw,
     const repoNpmNames = npmDownloads
       ? [...new Set([...extractRepoNpmPackages(record), ...(subNpmPackagesByRepo.get(key) ?? [])])]
       : []
-    const repoDownloads = repoNpmNames.length > 0 ? resolveRepoNpmDownloads(repoNpmNames, npmDownloads) : undefined
+    const repoDownloads = repoNpmNames.length > 0
+      ? resolveRepoNpmDownloads(repoNpmNames, npmDownloads, {
+        repoSlug: key,
+        packageOwners: subNpmOwnerByPackage,
+        sharedPackages: sharedNpmPackages,
+      })
+      : undefined
     // Schema 3 is the compatibility-shaped intermediate from which schema 4 is
     // projected: repository rows keep their icon/keywords here, while schema 4
     // deduplicates them into the subscription payload. Install mappings are

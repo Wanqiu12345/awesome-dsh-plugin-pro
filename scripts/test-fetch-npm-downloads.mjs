@@ -2,9 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   collectNpmDownloads,
+  denoiseVersionSweepDownloads,
   extractAllNpmPackages,
+  extractDuplicateNpmPackages,
   extractNpmPackageName,
   extractRepoNpmPackages,
+  extractSubscriptionNpmOwners,
   resolveRepoNpmDownloads,
 } from './fetch-npm-downloads.mjs'
 
@@ -110,4 +113,202 @@ test('resolveRepoNpmDownloads picks the highest-total package for monorepos', ()
     mirror: 400,
   })
   assert.equal(resolveRepoNpmDownloads(['missing'], map), undefined)
+})
+
+test('resolveRepoNpmDownloads enforces verified package ownership and blocks ambiguous shared packages', () => {
+  const map = {
+    packages: {
+      'pkg-owned': { npm: 5000, mirror: 1000, repo: 'alice/pkg-owned' },
+      'pkg-sub': { npm: 3000, mirror: 500 },
+      'pkg-ambiguous': { npm: 2000, mirror: 200 },
+      'pkg-own-small': { npm: 120, mirror: 30 },
+    },
+  }
+  const packageOwners = new Map([['pkg-sub', 'bob/pkg-sub']])
+  const sharedPackages = new Set(['pkg-owned', 'pkg-sub', 'pkg-ambiguous'])
+
+  // Verified owner gets its downloads.
+  assert.deepEqual(
+    resolveRepoNpmDownloads(['pkg-owned'], map, { repoSlug: 'Alice/Pkg-Owned', packageOwners, sharedPackages }),
+    { total: 6000, npm: 5000, mirror: 1000 },
+  )
+  // Companion/fork referencing another repo's package skips it and falls back to its own package.
+  assert.deepEqual(
+    resolveRepoNpmDownloads(['pkg-owned', 'pkg-own-small'], map, { repoSlug: 'charlie/companion', packageOwners, sharedPackages }),
+    { total: 150, npm: 120, mirror: 30 },
+  )
+  // Subscription ownership overrides even when entry.repo is absent.
+  assert.equal(
+    resolveRepoNpmDownloads(['pkg-sub'], map, { repoSlug: 'eve/fork', packageOwners, sharedPackages }),
+    undefined,
+  )
+  assert.deepEqual(
+    resolveRepoNpmDownloads(['pkg-sub'], map, { repoSlug: 'bob/pkg-sub', packageOwners, sharedPackages }),
+    { total: 3500, npm: 3000, mirror: 500 },
+  )
+  // Shared package with no verified owner is skipped rather than double-counted.
+  assert.equal(
+    resolveRepoNpmDownloads(['pkg-ambiguous'], map, { repoSlug: 'someone/repo', packageOwners, sharedPackages }),
+    undefined,
+  )
+})
+
+test('extractDuplicateNpmPackages and collectNpmDownloads resolve registry owners for shared packages', async () => {
+  const packagesData = {
+    entries: {
+      'alice/pkg-shared': { packages: [{ source: 'npm:pkg-shared', install: 'pkg-shared' }] },
+      'bob/fork-shared': { packages: [{ source: 'npm:pkg-shared', install: 'pkg-shared' }] },
+      'carol/pkg-sub': { packages: [{ source: 'npm:pkg-sub', install: 'pkg-sub' }] },
+      'dave/fork-sub': { packages: [{ source: 'npm:pkg-sub', install: 'pkg-sub' }] },
+      'erin/pkg-unique': { packages: [{ source: 'npm:pkg-unique', install: 'pkg-unique' }] },
+    },
+  }
+  const subscription = {
+    plugins: [
+      {
+        name: 'pkg-sub',
+        repository: { url: 'https://github.com/Carol/Pkg-Sub' },
+        versions: [{ source: { type: 'npm' } }],
+      },
+    ],
+  }
+  const knownOwners = extractSubscriptionNpmOwners(subscription)
+  assert.deepEqual([...knownOwners.entries()], [['pkg-sub', 'carol/pkg-sub']])
+  const duplicates = extractDuplicateNpmPackages(packagesData, subscription)
+  assert.deepEqual([...duplicates].sort(), ['pkg-shared', 'pkg-sub'])
+
+  const registryCalls = []
+  const fetcher = async (url) => {
+    if (url.startsWith('https://api.npmjs.org/downloads/point/last-week/')) {
+      return new Response(JSON.stringify({
+        'pkg-shared': { package: 'pkg-shared', downloads: 900, start: '2026-12-01', end: '2026-12-07' },
+        'pkg-sub': { package: 'pkg-sub', downloads: 400, start: '2026-12-01', end: '2026-12-07' },
+        'pkg-unique': { package: 'pkg-unique', downloads: 100, start: '2026-12-01', end: '2026-12-07' },
+      }), { status: 200 })
+    }
+    if (url.startsWith('https://registry.npmmirror.com/downloads/point/')) {
+      return new Response(JSON.stringify({ downloads: 50 }), { status: 200 })
+    }
+    if (url === 'https://registry.npmjs.org/pkg-shared/latest') {
+      registryCalls.push(url)
+      return new Response(JSON.stringify({
+        name: 'pkg-shared',
+        repository: { type: 'git', url: 'git+https://github.com/Alice/Pkg-Shared.git' },
+      }), { status: 200 })
+    }
+    throw new Error(`Unexpected URL: ${url}`)
+  }
+
+  const { data, stats } = await collectNpmDownloads(
+    ['pkg-shared', 'pkg-sub', 'pkg-unique'],
+    {
+      fetcher,
+      knownOwners,
+      resolveOwnersFor: duplicates,
+      now: new Date('2026-12-08T00:00:00Z'),
+      npmBatchDelayMs: 0,
+      npmScopedDelayMs: 0,
+      maxRetries: 0,
+      retryBaseMs: 0,
+    },
+  )
+  assert.deepEqual(registryCalls, ['https://registry.npmjs.org/pkg-shared/latest'])
+  assert.equal(stats.ownersResolved, 2)
+  assert.equal(data.packages['pkg-shared'].repo, 'alice/pkg-shared')
+  assert.equal(data.packages['pkg-sub'].repo, 'carol/pkg-sub')
+  assert.equal(data.packages['pkg-unique'].repo, undefined)
+})
+
+test('denoiseVersionSweepDownloads strips full-history sweeps while preserving normal concentrated packages', () => {
+  // Normal package: 20 versions, latest 2 hold >90% of downloads, median = 10.
+  const normalVersions = { '2.0.0': 40000, '1.9.0': 10000, '1.8.0': 1000 }
+  for (let i = 1; i <= 17; i += 1) normalVersions[`1.0.${i}`] = 10
+  assert.deepEqual(denoiseVersionSweepDownloads(51170, normalVersions), {
+    npm: 51170,
+    denoised: false,
+  })
+
+  // Sweep package: 14 versions all around ~3500 downloads (median = 3515, p75 = 3519).
+  const flatSweep = {
+    '0.4.12': 3755, '0.4.11': 3572, '0.4.10': 3533, '0.4.9': 3519,
+    '0.4.8': 3519, '0.4.7': 3516, '0.4.6': 3515, '0.4.5': 3515,
+    '0.4.4': 3514, '0.4.3': 3511, '0.4.2': 3509, '0.4.1': 3501,
+    '0.4.0': 3455, '0.1.0': 2120,
+  }
+  assert.deepEqual(denoiseVersionSweepDownloads(48054, flatSweep), {
+    npm: 303,
+    denoised: true,
+    rawNpm: 48054,
+  })
+})
+
+test('collectNpmDownloads denoises anomalous high-volume packages and preserves denoised state on /versions/ 429', async () => {
+  const sweepVersions = {}
+  for (let i = 1; i <= 20; i += 1) sweepVersions[`0.1.${i}`] = 500
+  sweepVersions['0.2.0'] = 2500
+  sweepVersions['0.2.1'] = 2000
+  sweepVersions['0.2.2'] = 1500
+
+  const normalVersions = { '1.0.0': 12000, '0.9.0': 3000 }
+  for (let i = 1; i <= 15; i += 1) normalVersions[`0.1.${i}`] = 8
+
+  const fetcher = async (url) => {
+    if (url.startsWith('https://api.npmjs.org/downloads/point/last-week/')) {
+      return new Response(JSON.stringify({
+        'pkg-flaky-sweep': { package: 'pkg-flaky-sweep', downloads: 25000, start: '2026-12-01', end: '2026-12-07' },
+        'pkg-normal': { package: 'pkg-normal', downloads: 15120, start: '2026-12-01', end: '2026-12-07' },
+        'pkg-sweep': { package: 'pkg-sweep', downloads: 16000, start: '2026-12-01', end: '2026-12-07' },
+      }), { status: 200 })
+    }
+    if (url.startsWith('https://registry.npmmirror.com/downloads/point/')) {
+      return new Response(JSON.stringify({ downloads: 200 }), { status: 200 })
+    }
+    if (url === 'https://api.npmjs.org/versions/pkg-sweep/last-week') {
+      return new Response(JSON.stringify({ downloads: sweepVersions }), { status: 200 })
+    }
+    if (url === 'https://api.npmjs.org/versions/pkg-normal/last-week') {
+      return new Response(JSON.stringify({ downloads: normalVersions }), { status: 200 })
+    }
+    if (url === 'https://api.npmjs.org/versions/pkg-flaky-sweep/last-week') {
+      return new Response('rate limited', { status: 429 })
+    }
+    throw new Error(`Unexpected URL: ${url}`)
+  }
+
+  const previous = {
+    packages: {
+      'pkg-flaky-sweep': { npm: 1200, mirror: 150, npm_raw: 24000, updated_at: '2026-12-07' },
+    },
+  }
+  const { data, stats } = await collectNpmDownloads(
+    ['pkg-sweep', 'pkg-normal', 'pkg-flaky-sweep'],
+    {
+      fetcher,
+      previous,
+      now: new Date('2026-12-08T00:00:00Z'),
+      npmBatchDelayMs: 0,
+      npmScopedDelayMs: 0,
+      npmVersionsDelayMs: 0,
+      maxRetries: 0,
+      retryBaseMs: 0,
+    },
+  )
+  assert.equal(stats.denoised, 2)
+  assert.deepEqual(data.packages['pkg-sweep'], {
+    npm: 4500,
+    mirror: 200,
+    npm_raw: 16000,
+    updated_at: '2026-12-08',
+  })
+  assert.deepEqual(data.packages['pkg-normal'], {
+    npm: 15120,
+    mirror: 200,
+    updated_at: '2026-12-08',
+  })
+  assert.deepEqual(data.packages['pkg-flaky-sweep'], {
+    npm: 1200,
+    mirror: 200,
+    npm_raw: 25000,
+    updated_at: '2026-12-08',
+  })
 })
