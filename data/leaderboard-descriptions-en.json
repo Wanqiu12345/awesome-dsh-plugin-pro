@@ -72,5 +72,6 @@
   "Fei-Craft/DS-Bot": "A team of long-lived bots for DeepSeek Harness: main bots, bot-to-bot messages and group chats, all running in one host.",
   "kingcharleslzy-ai/DSH-Spicy": "Self-hosted NSFW adult media studio for DSH: Qwen Image generation and editing with reference images and LoRA style control, MiniMax H3 voiced shots and multi-shot shorts.",
   "openartifactsai/open-artifacts": "Open Artifact: any coding agent can produce editable, commentable artifacts — slides, UI designs, whiteboards, sheets, docs — stored as plain local files, with comments sent back to the agent session.",
-  "Minglink/dsh-jailbreak-workflow": "Canvas-based editor composing jailbreak prompt workflows into reproducible plan-prompt pipelines for LLM red-teaming and safety research."
+  "Minglink/dsh-jailbreak-workflow": "Canvas-based editor composing jailbreak prompt workflows into reproducible plan-prompt pipelines for LLM red-teaming and safety research.",
+  "wnluo/dsh-mobile-plugin": "iOS/Android client that remotes your DSH over a relay tunnel or LAN pairing — browse sessions, keep chatting, tap approvals and manage files, all in sync without a public IP."
 }

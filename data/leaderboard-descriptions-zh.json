@@ -54,7 +54,6 @@
   "flizzywine/dsh-tavern": "基于 DSH 的 SillyTavern 类文字游戏 Agent：候选项生成、对话式人物卡编辑、剧本模式与素材抽取",
   "fufankeji/deepseek-harness-studio": "DeepSeek Harness 零代码桌面端（Windows/macOS）：内置插件发现、热点推送、一键安装管理、AI 推荐与视觉增强。",
   "howmp/dsh-pentest": "面向 DeepSeek Harness（dsh）的渗透测试模式（@CloverSecLabs）。",
-  "huiliyi37/dsh-tianshu-tui": "交互式终端 UI 插件：ANSI 极简渲染、流式 Markdown/工具卡、16+ 主题、slash 命令与 LSP 诊断。",
   "hust-open-atom-club/oh-dsh": "一套 DSH runtime，提供 Desktop、Web 与 TUI 三种开发体验。",
   "kelai141/dsh-mobile-apk": "dsh 安卓壳 APK——WebView UI + 内嵌 Termux 运行时快照（解压即跑），为 dsh 本地运行设计的高性能方案。",
   "lencx/Minke": "🐳 DeepSeek Harness 桌面客户端。",
@@ -101,5 +100,7 @@
   "Fei-Craft/DS-Bot": "DSH 长驻机器人编队插件：主机器人、机器人互发消息与群聊协作，多个 bot 各司其职长期运行在同一宿主里。",
   "kingcharleslzy-ai/DSH-Spicy": "自托管成人向（NSFW）媒体创作插件：Qwen Image 生图改图、参考图与 LoRA 风格控制，接 MiniMax H3 出有声镜头与多镜头短片。",
   "openartifactsai/open-artifacts": "Open Artifact：让任意编码 agent 产出可编辑、可批注的「作品」——幻灯、UI 设计、白板、表格、文档都存成本地纯文件，批注一键回传会话。",
-  "Minglink/dsh-jailbreak-workflow": "画布式编排越狱提示词工作流：拖拽节点生成 plan-prompt，面向 LLM 红队与安全研究的可复现流水线。"
+  "Minglink/dsh-jailbreak-workflow": "画布式编排越狱提示词工作流：拖拽节点生成 plan-prompt，面向 LLM 红队与安全研究的可复现流水线。",
+  "primordial-order/dsh-tianshu-tui": "交互式终端 UI 插件：ANSI 极简渲染、流式 Markdown/工具卡、16+ 主题、slash 命令与 LSP 诊断。",
+  "wnluo/dsh-mobile-plugin": "手机远程操控 DSH 的 iOS/Android 客户端：中转隧道与局域网配对免公网 IP，看会话、续聊、点审批、管文件实时同步。"
 }

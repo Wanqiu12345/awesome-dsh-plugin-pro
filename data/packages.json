@@ -5584,14 +5584,6 @@
       "verified_via": "manifest@43b4c17e7e5e",
       "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
     },
-    "huiliyi37/dsh-tianshu-tui": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-10-20",
-      "verified_via": "README@main",
-      "manual_instructions": "README 改为一键 curl 引导脚本安装（scripts/install-tui.sh，检测 Node/pnpm 并装配），无 dsh plugin add 命令（2026-10-20 复核）。",
-      "install_mode": "manual"
-    },
     "humblebanana/dsh-record-replay": {
       "packages": [
         {
@@ -11662,26 +11654,6 @@
         "设计参考"
       ]
     },
-    "stijnus/dsh-move-to-workspace": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "dsh-move-to-workspace",
-          "source": "npm:dsh-move-to-workspace",
-          "command": "dsh plugin --profile web add dsh-move-to-workspace"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-10-26",
-      "verified_via": "README@main + npm registry (dsh-move-to-workspace@0.1.11)",
-      "tasks": [
-        "move conversation to workspace",
-        "move session",
-        "workspace picker",
-        "移动会话",
-        "移动到工作区"
-      ]
-    },
     "stijnus/dsh-workspace-status": {
       "packages": [
         {
@@ -13043,34 +13015,6 @@
       "status": "readme-verified",
       "verified_date": "2026-10-20",
       "verified_via": "README@main"
-    },
-    "william-jin-cmu/dsh-evolve": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/william-jin-cmu/dsh-evolve",
-          "source": "github:william-jin-cmu/dsh-evolve",
-          "command": "dsh plugin --profile web add \"github:william-jin-cmu/dsh-evolve\""
-        }
-      ],
-      "status": "repo-fallback",
-      "verified_date": "2026-10-17",
-      "verified_via": "manifest@37462647f896",
-      "note": "README 未提供可用的固定发行版本或 npm 来源；按已核验的提交固定到 Git 来源，安装命令由标准语法构造。"
-    },
-    "william-jin-cmu/dsh-stickers": {
-      "packages": [
-        {
-          "profile": "web",
-          "source": "github:william-jin-cmu/dsh-stickers",
-          "install": "https://github.com/william-jin-cmu/dsh-stickers",
-          "command": "dsh plugin --profile web add \"github:william-jin-cmu/dsh-stickers\""
-        }
-      ],
-      "status": "repo-fallback",
-      "verified_date": "2026-10-22",
-      "verified_via": "manifest@1703f09915db",
-      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
     },
     "williamshi666/dsh-multiple-chat-panels": {
       "packages": [
@@ -27001,20 +26945,6 @@
       "verified_via": "review",
       "verified_by": "review"
     },
-    "manbaout-08/dsh-purge": {
-      "packages": [
-        {
-          "profile": "web",
-          "source": "npm:@manbaout-08/dsh-purge",
-          "command": "dsh plugin --profile web add @manbaout-08/dsh-purge",
-          "install": "@manbaout-08/dsh-purge"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-18",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
     "minglu6/dsh-provider-qoder": {
       "packages": [],
       "status": "readme-verified",
@@ -39095,15 +39025,6 @@
       "verified_by": "review",
       "install_mode": "manual",
       "manual_instructions": "README 7.1 源码安装：`git clone https://github.com/w1251788888-web/moxi-drama-studio.git && cd moxi-drama-studio && bash dsh/profile/install.sh`，脚本创建 profile「moxi」并用 `dsh plugin add` 本地挂载 moxi-core / moxi-canvas / moxi-admin 三个 bundle；随后 `dsh --profile moxi` 启动。可加 `MOXI_INSTALL_SKILL=1` 或 `MOXI_PROFILE=my-moxi`。"
-    },
-    "william-jin-cmu/dsh-vision": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-18",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "README「原生挂载」三步：`git clone https://github.com/dsh-external/dsh-vision ~/dsh-plugins/dsh-vision`；把宿主 @deepseek-ai/dsh-tools 与 schemastery 软链进其 node_modules；再往 `~/.dsh/config.yaml` 追加 `- insert: - id: dsh-vision / name: '$HOME/dsh-plugins/dsh-vision/lib/index.js'`。或第三方管理器 `dshx install dsh-vision <url>`。"
     },
     "hiwhalew/dsh-toolbox": {
       "packages": [],
@@ -55121,19 +55042,6 @@
           "install": "https://github.com/lance-kanglu/dsh-ssh-bridge",
           "source": "github:lance-kanglu/dsh-ssh-bridge",
           "command": "dsh plugin --profile web add github:lance-kanglu/dsh-ssh-bridge"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "README@main"
-    },
-    "annanren/dsh-usage-suite": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/AnnanRen/dsh-usage-suite#path:plugins/dsh-usage-zcode",
-          "source": "github:AnnanRen/dsh-usage-suite#path:plugins/dsh-usage-zcode",
-          "command": "dsh plugin --profile web add github:AnnanRen/dsh-usage-suite#path:plugins/dsh-usage-zcode"
         }
       ],
       "status": "readme-verified",
@@ -89318,19 +89226,6 @@
       "verified_date": "2026-11-21",
       "verified_via": "README@main"
     },
-    "mengge237/dsh-legacy-compat": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/mengge237/dsh-legacy-compat",
-          "source": "github:mengge237/dsh-legacy-compat",
-          "command": "dsh plugin --profile web add github:mengge237/dsh-legacy-compat"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "README@master"
-    },
     "po-et/dsh-session-snapshot": {
       "packages": [
         {
@@ -95530,19 +95425,6 @@
       "status": "readme-verified",
       "verified_date": "2026-11-21",
       "verified_via": "README@main"
-    },
-    "mengge237/dsh-model-priority": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/mengge237/dsh-model-priority",
-          "source": "github:mengge237/dsh-model-priority",
-          "command": "dsh plugin --profile web add github:mengge237/dsh-model-priority"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "README@master"
     },
     "harmless0819-dev/dsh-persona-anchor": {
       "packages": [
@@ -136847,19 +136729,6 @@
       "verified_date": "2026-11-21",
       "verified_via": "README@main"
     },
-    "dsh43/dsh-session-delete": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/DSH43/dsh-session-delete",
-          "source": "github:DSH43/dsh-session-delete",
-          "command": "dsh plugin --profile web add \"github:DSH43/dsh-session-delete\""
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "README@main"
-    },
     "ccjiao/dsh-media-desk-workbuddy": {
       "packages": [
         {
@@ -147894,20 +147763,6 @@
       "verified_via": "review",
       "verified_by": "review"
     },
-    "mux9056-bot/dsh-theme": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "dsh-theme",
-          "source": "npm:dsh-theme",
-          "command": "dsh plugin --profile web add dsh-theme"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
     "dshworks/dsh-crew": {
       "packages": [
         {
@@ -148781,20 +148636,6 @@
           "install": "dsh-experience-plugin",
           "source": "npm:dsh-experience-plugin",
           "command": "dsh plugin --profile web add dsh-experience-plugin"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
-    "starcried/starlite-dsh": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "dsh-starlite",
-          "source": "npm:dsh-starlite",
-          "command": "dsh plugin --profile web add dsh-starlite"
         }
       ],
       "status": "readme-verified",
@@ -177536,20 +177377,6 @@
       "verified_via": "review",
       "verified_by": "review"
     },
-    "william-jin-cmu/dsh-screen": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "dsh-screen",
-          "source": "npm:dsh-screen",
-          "command": "dsh plugin --profile web add dsh-screen"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
     "her-os/her-dsh-memory": {
       "packages": [
         {
@@ -177557,20 +177384,6 @@
           "install": "@her-os/dsh-memory",
           "source": "npm:@her-os/dsh-memory",
           "command": "dsh plugin add @her-os/dsh-memory"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
-    "william-jin-cmu/dsh-native-runtimes": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "dsh-native-runtimes",
-          "source": "npm:dsh-native-runtimes",
-          "command": "dsh plugin --profile web add dsh-native-runtimes"
         }
       ],
       "status": "readme-verified",
@@ -185976,20 +185789,6 @@
       "install_mode": "manual",
       "manual_instructions": "npm 名 @plur-ai/dsh 的 registry repository 指向 plur-ai/plur（他人包，corpus sweep 2026-11-21 核验）——同名不同主，不录。"
     },
-    "auroralab-art/dsh-file-ref": {
-      "packages": [
-        {
-          "profile": "web",
-          "install": "https://github.com/auroralab-art/dsh-file-ref/releases/download/v0.1.0/dsh-file-ref-0.1.0.tgz",
-          "source": "url:https://github.com/auroralab-art/dsh-file-ref/releases/download/v0.1.0/dsh-file-ref-0.1.0.tgz",
-          "command": "dsh plugin --profile web add https://github.com/auroralab-art/dsh-file-ref/releases/download/v0.1.0/dsh-file-ref-0.1.0.tgz"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review"
-    },
     "fuwenlianggit/dsh-session-bridge": {
       "packages": [
         {
@@ -186485,15 +186284,6 @@
       "verified_date": "2026-11-21",
       "verified_via": "review",
       "verified_by": "review"
-    },
-    "dkjsiogu/dsh-file-path": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "npm 名 dsh-file-path 在 registry 无 repository 声明（作者身份未证，corpus sweep 2026-11-21 核验）——按策略不录。"
     },
     "moxingovo/dsh-github": {
       "packages": [
@@ -187791,15 +187581,6 @@
       "verified_by": "review",
       "install_mode": "manual",
       "manual_instructions": "README 文档化 npm 名 dsh-thinking-language，registry 404（corpus sweep 2026-11-21 核验）；发布后可恢复 npm 映射。"
-    },
-    "jeffy-peng/deepseek-harness-usage": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "README 文档化的 github 目标 arslan-jh/deepseek-harness-usage 非本仓库（跨仓引用）。"
     },
     "temoa/dsh-sessions-rm": {
       "packages": [
@@ -193332,15 +193113,6 @@
       "install_mode": "manual",
       "manual_instructions": "README 文档化 npm 名 dsh-angelina-theme，registry 404（corpus sweep 2026-11-21 核验）；发布后可恢复 npm 映射。"
     },
-    "wlain/deepseek-plugin": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "README 文档化的 github 目标 klingai-dev/deepseek-plugin 非本仓库（跨仓引用）。"
-    },
     "lyuwen/dsh-steer-button": {
       "packages": [
         {
@@ -197001,15 +196773,6 @@
       "install_mode": "manual",
       "manual_instructions": "README 安装命令含 shell 语法、非逐字可粘贴形式；转人工安装说明。"
     },
-    "mengge237/dsh-skill-meter": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "README 文档化 npm 名 dsh-skill-meter，registry 404（corpus sweep 2026-11-21 核验）；发布后可恢复 npm 映射。"
-    },
     "lalalaleo/dsh-draft": {
       "packages": [],
       "status": "readme-verified",
@@ -199182,15 +198945,6 @@
       "verified_by": "review",
       "install_mode": "manual",
       "manual_instructions": "README 安装目标未能通过自动核验；转人工说明。"
-    },
-    "mengge237/dsh-error-doctor": {
-      "packages": [],
-      "status": "readme-verified",
-      "verified_date": "2026-11-21",
-      "verified_via": "review",
-      "verified_by": "review",
-      "install_mode": "manual",
-      "manual_instructions": "README 文档化 npm 名 dsh-error-doctor，registry 404（corpus sweep 2026-11-21 核验）；发布后可恢复 npm 映射。"
     },
     "byx-darwin/dsh-agent-kit": {
       "packages": [],
@@ -261725,20 +261479,6 @@
       "verified_via": "manifest@e7231acc2663",
       "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
     },
-    "2151649856sjs-create/joycode-proxy": {
-      "packages": [
-        {
-          "profile": "web",
-          "source": "github:2151649856sjs-create/joycode-proxy#path:/dsh-plugin",
-          "install": "https://github.com/2151649856sjs-create/joycode-proxy#path:/dsh-plugin",
-          "command": "dsh plugin --profile web add \"github:2151649856sjs-create/joycode-proxy#path:/dsh-plugin\""
-        }
-      ],
-      "status": "repo-fallback",
-      "verified_date": "2026-11-29",
-      "verified_via": "manifest@a6126b8e2653",
-      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
-    },
     "rex16200513/codesight": {
       "packages": [
         {
@@ -261751,20 +261491,6 @@
       "status": "repo-fallback",
       "verified_date": "2026-11-29",
       "verified_via": "manifest@2c512d1bb06b",
-      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
-    },
-    "2151649856sjs-create/qoder-proxy": {
-      "packages": [
-        {
-          "profile": "web",
-          "source": "github:2151649856sjs-create/qoder-proxy#path:/dsh-plugin",
-          "install": "https://github.com/2151649856sjs-create/qoder-proxy#path:/dsh-plugin",
-          "command": "dsh plugin --profile web add \"github:2151649856sjs-create/qoder-proxy#path:/dsh-plugin\""
-        }
-      ],
-      "status": "repo-fallback",
-      "verified_date": "2026-11-29",
-      "verified_via": "manifest@eca3504899a6",
       "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
     },
     "54747/operator-anchor": {
@@ -275138,19 +274864,6 @@
           "install": "https://github.com/konglong87/bot-mothership",
           "source": "github:konglong87/bot-mothership",
           "command": "dsh plugin --profile web add github:konglong87/bot-mothership"
-        }
-      ],
-      "status": "readme-verified",
-      "verified_date": "2026-12-03",
-      "verified_via": "README@main"
-    },
-    "lakii2982/aiws-next": {
-      "packages": [
-        {
-          "profile": "desktop",
-          "install": "https://github.com/lakii2982/aiws-next",
-          "source": "github:lakii2982/aiws-next",
-          "command": "dsh plugin --profile desktop add github:lakii2982/aiws-next"
         }
       ],
       "status": "readme-verified",
@@ -289325,20 +289038,6 @@
       "verified_via": "manifest@c3bfd50b7dbf",
       "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
     },
-    "liuyun847/dsh-client-ui-peak-valley": {
-      "packages": [
-        {
-          "profile": "web",
-          "source": "github:liuyun847/dsh-client-ui-peak-valley",
-          "install": "https://github.com/liuyun847/dsh-client-ui-peak-valley",
-          "command": "dsh plugin --profile web add github:liuyun847/dsh-client-ui-peak-valley"
-        }
-      ],
-      "status": "repo-fallback",
-      "verified_date": "2026-12-05",
-      "verified_via": "manifest@24fbfb9657b8",
-      "note": "README 未提供可用的安装命令；按已核验来源写入跟踪式目标，每日重新核验并把线上输出固定到精确版本或 commit。"
-    },
     "liuyuxuan6666/dsh-session-stars": {
       "packages": [
         {
@@ -296042,6 +295741,178 @@
       "status": "readme-verified",
       "verified_date": "2026-11-17",
       "verified_via": "README@main"
+    },
+    "jin-shuo/joycode-proxy": {
+      "packages": [
+        {
+          "profile": "web",
+          "source": "github:jin-shuo/joycode-proxy#path:/dsh-plugin",
+          "install": "https://github.com/jin-shuo/joycode-proxy#path:/dsh-plugin",
+          "command": "dsh plugin --profile web add \"github:jin-shuo/joycode-proxy#path:/dsh-plugin\""
+        }
+      ],
+      "status": "repo-fallback",
+      "verified_date": "2026-11-29",
+      "verified_via": "manifest@a6126b8e2653",
+      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
+    },
+    "jin-shuo/qoder-proxy": {
+      "packages": [
+        {
+          "profile": "web",
+          "source": "github:jin-shuo/qoder-proxy#path:/dsh-plugin",
+          "install": "https://github.com/jin-shuo/qoder-proxy#path:/dsh-plugin",
+          "command": "dsh plugin --profile web add \"github:jin-shuo/qoder-proxy#path:/dsh-plugin\""
+        }
+      ],
+      "status": "repo-fallback",
+      "verified_date": "2026-11-29",
+      "verified_via": "manifest@eca3504899a6",
+      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
+    },
+    "dkjsiogu-lab/dsh-file-path": {
+      "packages": [],
+      "status": "readme-verified",
+      "verified_date": "2026-11-21",
+      "verified_via": "review",
+      "verified_by": "review",
+      "install_mode": "manual",
+      "manual_instructions": "npm 名 dsh-file-path 在 registry 无 repository 声明（作者身份未证，corpus sweep 2026-11-21 核验）——按策略不录。"
+    },
+    "primordial-order/dsh-tianshu-tui": {
+      "packages": [],
+      "status": "readme-verified",
+      "verified_date": "2026-10-20",
+      "verified_via": "README@main",
+      "manual_instructions": "README 改为一键 curl 引导脚本安装（scripts/install-tui.sh，检测 Node/pnpm 并装配），无 dsh plugin add 命令（2026-10-20 复核）。",
+      "install_mode": "manual"
+    },
+    "jackson-118/dsh-purge": {
+      "packages": [
+        {
+          "profile": "web",
+          "source": "npm:@manbaout-08/dsh-purge",
+          "command": "dsh plugin --profile web add @manbaout-08/dsh-purge",
+          "install": "@manbaout-08/dsh-purge"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-11-18",
+      "verified_via": "review",
+      "verified_by": "review"
+    },
+    "xiabanxueai/dsh-theme": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "dsh-theme",
+          "source": "npm:dsh-theme",
+          "command": "dsh plugin --profile web add dsh-theme"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-11-21",
+      "verified_via": "review",
+      "verified_by": "review"
+    },
+    "williamjinq/dsh-evolve": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "https://github.com/williamjinq/dsh-evolve",
+          "source": "github:williamjinq/dsh-evolve",
+          "command": "dsh plugin --profile web add \"github:williamjinq/dsh-evolve\""
+        }
+      ],
+      "status": "repo-fallback",
+      "verified_date": "2026-10-17",
+      "verified_via": "manifest@37462647f896",
+      "note": "README 未提供可用的固定发行版本或 npm 来源；按已核验的提交固定到 Git 来源，安装命令由标准语法构造。"
+    },
+    "williamjinq/dsh-native-runtimes": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "dsh-native-runtimes",
+          "source": "npm:dsh-native-runtimes",
+          "command": "dsh plugin --profile web add dsh-native-runtimes"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-11-21",
+      "verified_via": "review",
+      "verified_by": "review"
+    },
+    "williamjinq/dsh-screen": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "dsh-screen",
+          "source": "npm:dsh-screen",
+          "command": "dsh plugin --profile web add dsh-screen"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-11-21",
+      "verified_via": "review",
+      "verified_by": "review"
+    },
+    "williamjinq/dsh-stickers": {
+      "packages": [
+        {
+          "profile": "web",
+          "source": "github:williamjinq/dsh-stickers",
+          "install": "https://github.com/williamjinq/dsh-stickers",
+          "command": "dsh plugin --profile web add \"github:williamjinq/dsh-stickers\""
+        }
+      ],
+      "status": "repo-fallback",
+      "verified_date": "2026-10-22",
+      "verified_via": "manifest@1703f09915db",
+      "note": "官方 dshRange 下未声明 engines.dsh 视为不受限；身份由仓库/包名/README 对应关系核实，不是实机兼容验收。"
+    },
+    "williamjinq/dsh-vision": {
+      "packages": [],
+      "status": "readme-verified",
+      "verified_date": "2026-11-18",
+      "verified_via": "review",
+      "verified_by": "review",
+      "install_mode": "manual",
+      "manual_instructions": "README「原生挂载」三步：`git clone https://github.com/dsh-external/dsh-vision ~/dsh-plugins/dsh-vision`；把宿主 @deepseek-ai/dsh-tools 与 schemastery 软链进其 node_modules；再往 `~/.dsh/config.yaml` 追加 `- insert: - id: dsh-vision / name: '$HOME/dsh-plugins/dsh-vision/lib/index.js'`。或第三方管理器 `dshx install dsh-vision <url>`。"
+    },
+    "starcried/starlite-desktop": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "dsh-starlite",
+          "source": "npm:dsh-starlite",
+          "command": "dsh plugin --profile web add dsh-starlite"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-11-21",
+      "verified_via": "review",
+      "verified_by": "review"
+    },
+    "stijnus/dsh-workspace-studio": {
+      "packages": [
+        {
+          "profile": "web",
+          "install": "dsh-move-to-workspace",
+          "source": "npm:dsh-move-to-workspace",
+          "command": "dsh plugin --profile web add dsh-move-to-workspace"
+        }
+      ],
+      "status": "readme-verified",
+      "verified_date": "2026-10-26",
+      "verified_via": "README@main + npm registry (dsh-move-to-workspace@0.1.11)",
+      "tasks": [
+        "move conversation to workspace",
+        "move session",
+        "workspace picker",
+        "移动会话",
+        "移动到工作区"
+      ]
     }
   }
 }

@@ -46,48 +46,48 @@ No extra plugin required — add the curated index directly to DSH's built-in Di
 ## 🗺️ Ecosystem at a glance
 
 <!-- dsh:panorama:start -->
-As of 2026-12-09 the catalog lists **33,735** verified repositories. Here is the shape of it:
+As of 2026-12-09 the catalog lists **33,983** verified repositories. Here is the shape of it:
 
 ```mermaid
 mindmap
-  root((DSH ecosystem 33735))
-    UI and experience · 8355
+  root((DSH ecosystem 33983))
+    UI and experience · 8421
       Usage and billing panels
       Sidebar workbenches
       Skins and desktop pets
       Notifications and input
-    Agents automation workflows · 5608
+    Agents automation workflows · 5647
       Session and context management
       Scheduled loops and event wakeups
       Approval budget and checkpoints
-    Developer tools · 5352
+    Developer tools · 5387
       Git and diff
       Model gateways and keys
       Debugging and diagnostics
-    Utilities and more · 3715
+    Utilities and more · 3745
       Files and encodings
       Format conversion
-    Knowledge and research · 2353
+    Knowledge and research · 2369
       Knowledge bases and cross-session memory
       Deep research
       Academia and math
-    Design media and vision · 2302
+    Design media and vision · 2320
       Image understanding and OCR
       Design canvas and UI restoration
       Speech synthesis and recognition
-    Integrations and sharing · 2014
+    Integrations and sharing · 2030
       Chat import and sharing
       Remote access
       IM and external integrations
-    Ecosystem and resources · 1816
+    Ecosystem and resources · 1826
       Plugin markets and registries
       Skill libraries and plugin managers
       Templates and scaffolds
-    Web and browser · 1147
+    Web and browser · 1153
       Browser bridge and page control
       Web search with citations
       Archiving and web forensics
-    Multi-agent orchestration · 1073
+    Multi-agent orchestration · 1085
       Subagents and orchestration boards
       Fleets and agent teams
       Role division and acceptance checks
@@ -342,7 +342,7 @@ Community popularity by stars, from the 2026-12-09 snapshot. Repositories riding
 | 44 | [6shenhonghong9/dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen) | Startup animation plugin: studio logo, whiteout, warm technical-file ba… | 909 | MIT |
 | 45 | [zenstory-ai/oh-story-dsh](https://github.com/zenstory-ai/oh-story-dsh) | Novel-writing and short-drama production plugin powered by Oh Story and… | 882 | MIT |
 | 46 | [SAOS-3624/dsh-see-now](https://github.com/SAOS-3624/dsh-see-now) | See Now real-time vision plugin: lets the AI actually see your screen,… | 846 | Apache-2.0 |
-| 47 | [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) | AI-HUB for DeepSeek Harness: iOS/Android client with mobile API (/api/m… | 834 | MIT |
+| 47 | [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) | iOS/Android client that remotes your DSH over a relay tunnel or LAN pai… | 834 | MIT |
 | 48 | [aureth-labs/dsh-aurabot-qq](https://github.com/aureth-labs/dsh-aurabot-qq) | Aurabot (Big Fat Fish): moves the AI in DSH into QQ as a persona with m… | 831 | MIT |
 | 49 | [Han-1413141/dsh-cost-meter](https://github.com/Han-1413141/dsh-cost-meter) | Session cost meter: per-session and daily costs, budgets, provider bala… | 809 | MIT |
 | 50 | [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) | Theme plugin that recreates the Claude Code Desktop look and interactio… | 808 | NOASSERTION |
@@ -393,7 +393,7 @@ Self-submitted recommendations from plugin authors, following the [contributing 
 - **Market data (npm feed):** [awesome-dsh-plugin-feed](https://www.npmjs.com/package/awesome-dsh-plugin-feed) publishes `market-catalog-v4.json` (schema 4 compact catalog with install status and mappings, the subscription, and editorial picks) and `packages.json` (the install-mapping source). It is projected by `scripts/safe-market-catalog.mjs`, packaged by `publish-npm-feed.mjs`, and mirrored through npmmirror. Schema 3 has been retired. See the [consumer specification](https://github.com/bruc3van/dsh-market-pro/blob/master/docs/market-json-spec.md).
 - **Chinese by default, bilingual:** native readability for the main audience, with a dedicated English entry point.
 
-As of 2026-12-09, the catalog lists **33,735** repositories across **42** primary languages; **31,063** declare a license and **33,352** are neither archived nor disabled (the catalog updates after each review merge — see [CATALOG.md](./CATALOG.md) for current numbers).
+As of 2026-12-09, the catalog lists **33,983** repositories across **42** primary languages; **31,294** declare a license and **33,599** are neither archived nor disabled (the catalog updates after each review merge — see [CATALOG.md](./CATALOG.md) for current numbers).
 
 ## ⚠️ Usage & safety
 

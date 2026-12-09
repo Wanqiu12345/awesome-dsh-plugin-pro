@@ -46,48 +46,48 @@
 ## 🗺️ 生态全景
 
 <!-- dsh:panorama:start -->
-截至 2026-12-09 共收录 **33735** 个经核实的仓库。它们长这样：
+截至 2026-12-09 共收录 **33983** 个经核实的仓库。它们长这样：
 
 ```mermaid
 mindmap
-  root((DSH 插件生态 33735))
-    界面与体验 · 8355
+  root((DSH 插件生态 33983))
+    界面与体验 · 8421
       用量与计费面板
       侧边栏工作台
       皮肤与桌面宠物
       通知与输入增强
-    Agent 自动化与工作流 · 5608
+    Agent 自动化与工作流 · 5647
       会话与上下文管理
       定时循环与事件唤醒
       审批、预算与检查点
-    开发者工具 · 5352
+    开发者工具 · 5387
       Git 与 diff
       模型网关与密钥
       调试与诊断
-    实用工具与其他 · 3715
+    实用工具与其他 · 3745
       文件与编码
       格式转换
-    知识与研究 · 2353
+    知识与研究 · 2369
       知识库与跨会话记忆
       深度研究
       学术与数学
-    设计媒体与视觉 · 2302
+    设计媒体与视觉 · 2320
       图片理解与 OCR
       设计画布与 UI 还原
       语音合成与识别
-    集成与分享 · 2014
+    集成与分享 · 2030
       会话导入与分享
       远程访问
       IM 与外部集成
-    生态与资源 · 1816
+    生态与资源 · 1826
       插件市场与注册表
       技能库与插件管家
       开发模板与脚手架
-    网页与浏览器 · 1147
+    网页与浏览器 · 1153
       浏览器桥接与页面操作
       网页搜索与引用
       归档与网页取证
-    多 Agent 编排协作 · 1073
+    多 Agent 编排协作 · 1085
       子代理与编排看板
       舰队与团队协作
       角色分工与任务验收
@@ -342,7 +342,7 @@ mindmap
 | 44 | [6shenhonghong9/dsh-startup-screen](https://github.com/6shenhonghong9/dsh-startup-screen) | 启动动画插件：黑幕厂牌 → 过曝洗白 → 暖白档案底板 → 五步访问授权 → 色散揭幕，真声台词、液态玻璃底板与 33 项实时设置，暖白/暗色… | 909 | MIT |
 | 45 | [zenstory-ai/oh-story-dsh](https://github.com/zenstory-ai/oh-story-dsh) | 小说写作与短剧生产插件，由 Oh Story 与 Drama Skills 驱动。 | 882 | MIT |
 | 46 | [SAOS-3624/dsh-see-now](https://github.com/SAOS-3624/dsh-see-now) | See Now 实时视觉插件：让 AI 直接看见你的屏幕、摄像头或视频文件——按变化量筛选帧、多帧拼进一张图再交给模型，静止画面几乎不花 to… | 846 | Apache-2.0 |
-| 47 | [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) | AI-HUB for DeepSeek Harness: iOS/Android client with mobile API (/api/m… | 834 | MIT |
+| 47 | [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) | 手机远程操控 DSH 的 iOS/Android 客户端：中转隧道与局域网配对免公网 IP，看会话、续聊、点审批、管文件实时同步。 | 834 | MIT |
 | 48 | [aureth-labs/dsh-aurabot-qq](https://github.com/aureth-labs/dsh-aurabot-qq) | Aurabot · 大肥鱼：让 DSH 里的 AI 以有人格、有心情、有记忆的「人」住进 QQ——聊天、看图、语音、表情、唱歌、写空间、刷 B… | 831 | MIT |
 | 49 | [Han-1413141/dsh-cost-meter](https://github.com/Han-1413141/dsh-cost-meter) | 会话成本仪表：会话/日成本、预算与各家余额查询、token 热力图与峰谷定价切换提醒。 | 809 | MIT |
 | 50 | [Nwflower/dsh-claude-style](https://github.com/Nwflower/dsh-claude-style) | 把 DeepSeek Harness 界面复刻成 Claude Code Desktop 风格与交互体验的主题插件。 | 808 | NOASSERTION |
@@ -393,7 +393,7 @@ mindmap
 - **市场数据（npm feed）：** [awesome-dsh-plugin-feed](https://www.npmjs.com/package/awesome-dsh-plugin-feed) 发布 `market-catalog-v4.json`（schema 4 紧凑目录：含安装状态与映射、官方订阅及编辑精选）和 `packages.json`（安装映射源）；由 `scripts/safe-market-catalog.mjs` 投影、`publish-npm-feed.mjs` 打包，国内经 npmmirror 镜像分发。schema 3 已下线。字段见下游的[消费协议](https://github.com/bruc3van/dsh-market-pro/blob/master/docs/market-json-spec.md)。
 - **中文默认，中英双语：** 普通用户可以直接理解，英文读者也有独立入口。
 
-截至 2026-12-09，全量目录收录 **33735** 个仓库、**42** 种主要语言；其中 **31063** 个声明了许可证，**33352** 个未归档且未禁用（目录随审核合并更新，最新统计以 [CATALOG.md](./CATALOG.md) 为准）。
+截至 2026-12-09，全量目录收录 **33983** 个仓库、**42** 种主要语言；其中 **31294** 个声明了许可证，**33599** 个未归档且未禁用（目录随审核合并更新，最新统计以 [CATALOG.md](./CATALOG.md) 为准）。
 
 ## ⚠️ 使用与安全
 
